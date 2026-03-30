@@ -56,6 +56,39 @@ flex:1
     transform:translateY(0);
   }
 }
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes modalFadeOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+}
+
+/* aplica animação */
+.modalContent{
+  animation: modalFadeIn 0.25s ease;
+}
+
+/* classe de saída */
+.modal.saindo .modalContent{
+  animation: modalFadeOut 0.2s ease forwards;
+}
+
 .toggle{
   width:50px;
   height:25px;
@@ -148,7 +181,19 @@ button:active{
   background:#4caf50;
   color:#fff
 }
+
 .modal{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.6);
+  display:none;align-items:center;
+  justify-content:center
+}
+
+.modal2{
   position:fixed;
   top:0;
   left:0;
@@ -275,6 +320,10 @@ textarea{
   margin:8px 0;
 }
 
+button[onclick*="fechar"]{
+  background:#777 !important;
+}
+
 </style>
 </head>
 <body>
@@ -344,6 +393,34 @@ textarea{
   </div>
 </div>
 
+<!-- 🎟️ MODAL CUPOM ML -->
+<div id="modalCupomML" class="modal">
+  <div class="modalContent">
+    <h3>Definir Cupom ML</h3>
+
+    <input type="text" id="inputCupomML" placeholder="Digite o cupom">
+
+    <div class="acoesModal">
+      <button onclick="salvarCupomML()">Salvar</button>
+      <button onclick="fecharModalCupomML()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🔗 MODAL LINK SHOPEE -->
+<div id="modalLinkShopee" class="modal">
+  <div class="modalContent">
+    <h3>Definir Link Shopee</h3>
+
+    <input type="text" id="inputLinkShopee" placeholder="Cole o link da Shopee">
+
+    <div class="acoesModal">
+      <button onclick="salvarLinkShopee()">Salvar</button>
+      <button onclick="fecharModalLinkShopee()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
 <!-- 📂 MODAL IMPORTAR -->
 <div id="modalImportar" class="modal">
   <div class="modalContent">
@@ -362,10 +439,23 @@ textarea{
   <div class="modalContent">
     <h3>Texto</h3>
     <button onclick="buscarAtual()">🔎 Pesquisar</button>
-    <textarea id="texto"></textarea>
+    <textarea id="textoML"></textarea>
     <button onclick="copiarTexto()">Copiar</button>
     <button onclick="enviarWhatsAppDireto()">📲 WhatsApp</button>
+    <button onclick="abrirModalCupomML()">🎟️ Cupom</button>
     <button onclick="fecharModal()">Fechar</button>
+  </div>
+</div>
+
+<div id="modal2" class="modal">
+  <div class="modalContent">
+    <h3>Texto</h3>
+    <button onclick="buscarAtual()">🔎 Pesquisar</button>
+    <textarea id="textoShopee"></textarea>
+    <button onclick="copiarTexto()">Copiar</button>
+    <button onclick="enviarWhatsAppDireto()">📲 WhatsApp</button>
+    <button onclick="abrirModalLinkShopee()">🔗 Link</button>
+    <button onclick="fecharModal2()">Fechar</button>
   </div>
 </div>
 
@@ -437,8 +527,82 @@ var buscaMax = Infinity;
 
 var ordenacaoAtual = "preco";
 
+var cupomML = localStorage.getItem("cupomML") || "";
+var linkShopee = localStorage.getItem("linkShopee") || "";
+
+function abrirModalCupomML(){
+  fecharTodosModais();
+  document.getElementById("modalCupomML").style.display = "flex";
+  document.getElementById("inputCupomML").value = cupomML;
+}
+
+function fecharModalCupomML(){
+  trocarModal("modalCupomML", "modal");
+}
+
+function salvarCupomML(){
+  var valor = document.getElementById("inputCupomML").value.trim();
+
+  cupomML = valor;
+  localStorage.setItem("cupomML", cupomML);
+
+  trocarModal("modalCupomML", "modal");
+
+  setTimeout(()=>{
+    document.getElementById('textoML').value = gerarML(nomeAtual);
+  }, 210);
+}
+
+function abrirModalLinkShopee(){
+  fecharTodosModais();
+  document.getElementById("modalLinkShopee").style.display = "flex";
+  document.getElementById("inputLinkShopee").value = linkShopee;
+}
+
+function fecharModalLinkShopee(){
+  trocarModal("modalLinkShopee", "modal2");
+}
+
+function salvarLinkShopee(){
+  var valor = document.getElementById("inputLinkShopee").value.trim();
+
+  linkShopee = valor;
+  localStorage.setItem("linkShopee", linkShopee);
+
+  trocarmodal("modalLinkShopee", "modal2");
+
+  setTimeout(()=>{
+    document.getElementById('textoShopee').value = gerarShopee(nomeAtual);
+  }, 210);
+}
+
+function fecharComAnimacao(id){
+  var modal = document.getElementById(id);
+
+  modal.classList.add("saindo");
+
+  setTimeout(()=>{
+    modal.style.display = "none";
+    modal.classList.remove("saindo");
+  }, 200); // tempo da animação
+}
+
 function salvar(){
   localStorage.setItem("itens", JSON.stringify(itens));
+}
+
+function trocarModal(atual, proximo){
+  var modalAtual = document.getElementById(atual);
+
+  modalAtual.classList.add("saindo");
+
+  setTimeout(()=>{
+    modalAtual.style.display = "none";
+    modalAtual.classList.remove("saindo");
+
+    var modalNovo = document.getElementById(proximo);
+    modalNovo.style.display = "flex";
+  }, 200);
 }
 
 function abrirModalAdicionar(){
@@ -448,6 +612,13 @@ function abrirModalAdicionar(){
 function fecharModalAdicionar(){
   document.getElementById("modalAdicionar").style.display = "none";
 }
+
+function fecharTodosModais(){
+  document.querySelectorAll(".modal").forEach(m=>{
+    m.style.display = "none";
+  });
+}
+
 
 function salvarNovoItem(){
   var nome = document.getElementById("novoNome").value.trim();
@@ -710,11 +881,21 @@ function verificarExpiracao(){
 function abrirModal(texto,nome){
   nomeAtual = nome;
   document.getElementById('modal').style.display='flex';
-  document.getElementById('texto').value=texto;
+  document.getElementById('textoML').value=texto;
+}
+
+function abrirModal2(texto,nome){
+  nomeAtual = nome;
+  document.getElementById('modal2').style.display='flex';
+  document.getElementById('textoShopee').value=texto;
 }
 
 function fecharModal(){
-  document.getElementById('modal').style.display='none';
+  fecharComAnimacao("modal");
+}
+
+function fecharModal2(){
+  fecharComAnimacao('modal2')
 }
 
 // ================= TEXTO =================
@@ -737,7 +918,7 @@ return `🔥 ${nome}
 
 🛒 Primeiro adicione o produto no carrinho:
 
-👉🏻 Cupom: https://s.shopee.com.br/7VByMsPiww
+👉🏻 Depois ative seu desconto resgatando o cupom de R$ OFF aqui: ${linkShopee || "https://s.shopee.com.br/7VByMsPiww"}
 
 #anúncio`;
 }
@@ -747,10 +928,9 @@ return `🔥 ${nome}
 
 ❌ De R$
 ✅ Por R$
-
 (Apenas R$ cada unidade)
 
-👉🏻 Use o cupom 
+👉🏻 Use o cupom ${cupomML || ""}
 
 🛒 
 
@@ -765,7 +945,12 @@ function enviarWhatsApp(texto){
 }
 
 function enviarWhatsAppDireto(){
-  var texto = document.getElementById('texto').value;
+  var textarea = document.getElementById('modal').style.display === 'flex'
+    ? document.getElementById('textoML')
+    : document.getElementById('textoShopee');
+
+  var texto = textarea.value;
+
   copiarTexto();
   enviarWhatsApp(texto);
 }
@@ -773,16 +958,16 @@ function enviarWhatsAppDireto(){
 // ================= COPY =================
 
 function copiarTexto(){
-  var textarea = document.getElementById('texto');
+  var textarea = document.getElementById('modal').style.display === 'flex'
+    ? document.getElementById('textoML')
+    : document.getElementById('textoShopee');
+
   var texto = textarea.value;
 
-  // 🔥 método moderno
   if(navigator.clipboard && window.isSecureContext){
     navigator.clipboard.writeText(texto)
       .catch(()=>fallbackCopy(textarea));
-  } 
-  // 🔥 fallback (funciona em celular)
-  else{
+  } else {
     fallbackCopy(textarea);
   }
 }
@@ -832,7 +1017,7 @@ function salvarNovoNome(){
 }
 
 function fecharModalNome(){
-  document.getElementById("modalNome").style.display = "none";
+  trocarModal("modalNome", "menuEditar");
 }
 
 function editarPrecoAtual(){
@@ -858,7 +1043,7 @@ function salvarNovoPreco(){
 }
 
 function fecharModalPreco(){
-  document.getElementById("modalPreco").style.display = "none";
+  trocarModal("modalPreco", "menuEditar");
 }
 
 function excluirAtual(){
@@ -880,7 +1065,7 @@ function confirmarExclusao(){
 }
 
 function fecharModalExcluir(){
-  document.getElementById("modalExcluir").style.display = "none";
+  trocarModal("modalExcluir", "menuEditar");
 }
 
 function adicionarItem(){
@@ -934,7 +1119,11 @@ function render(){
   // 🔍 Busca
   if(buscaAtiva){
     filtrados = filtrados.filter(item=>{
-      return item.nome.toLowerCase().includes(buscaNome)
+      var termos = buscaNome.split(" ");
+
+        return termos.every(t =>
+          item.nome.toLowerCase().includes(t)
+        )
         && item.preco >= buscaMin
         && item.preco <= buscaMax;
     });
@@ -972,7 +1161,7 @@ function render(){
     btnShopee.onclick = () => {
       tipoAtual = 'shopee';
       nomeAtual = item.nome; // 🔥 ESSENCIAL
-      abrirModal(gerarShopee(item.nome), item.nome);
+      abrirModal2(gerarShopee(item.nome), item.nome);
     };
     // ML
     var btnML = document.createElement("button");
